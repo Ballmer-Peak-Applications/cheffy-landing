@@ -7,252 +7,445 @@
     <title>Cheffy — A Meal Planning OS, Not Just a Recipe App</title>
     <meta name="description" content="A meal planning OS — not just a recipe app. 575,000+ recipes with deep niche coverage (Air Fryer, Instant Pot, vegan, sheet-pan). Plan your week on a calendar, shop one-tap to Instacart, cook hands-free. 30 days free — no email, no card.">
 
-    <!-- Favicon and App Icons -->
     <link rel="icon" type="image/png" href="images/icons/logo.png">
     <link rel="apple-touch-icon" href="images/icons/logo.png">
 
-    <!-- Open Graph / Social Media Meta Tags -->
     <meta property="og:title" content="Cheffy — A Meal Planning OS, Not Just a Recipe App">
     <meta property="og:description" content="575,000+ recipes. Calendar-driven meal planning. Hands-free cook mode. One-tap Instacart. 30 days free — no email, no card.">
     <meta property="og:image" content="images/icons/Icon-512.png">
     <meta property="og:url" content="https://cheffyapp.recipes">
 
-    <!-- Stylesheets -->
-    <link rel="stylesheet" href="css/styles.css">
+    <!-- Tailwind + daisyUI (CDN). Tailwind provides utilities, daisyUI provides
+         components + 32 prebuilt themes. -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.14/dist/full.min.css" rel="stylesheet" type="text/css" />
 
-    <!-- Google Fonts -->
+    <!-- Alpine for client-side reactivity (theme picker, carousel). -->
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+
+    <!-- htmx for boosted page navigation. hx-boost on <body> turns same-origin
+         anchor clicks into Ajax swaps, giving the static landing+subpages an
+         SPA-like feel without breaking a single URL. -->
+    <script src="https://unpkg.com/htmx.org@2.0.4"></script>
+
+    <!-- Inter — neutral, modern, reads cleanly at every size. Replaces Nunito. -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
-    <!-- Theme bootstrap: resolve stored preference > system preference > light,
-         and apply BEFORE first paint to avoid a flash of the wrong theme. -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                },
+            },
+        };
+    </script>
+
+    <style>
+        html { font-family: 'Inter', system-ui, -apple-system, sans-serif; scroll-behavior: smooth; }
+        body { font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11'; }
+    </style>
+
+    <!-- Theme bootstrap. Two themes only: 'nord' (light) and 'night' (dark).
+         Resolution order: stored preference > system preference > nord.
+         Applied BEFORE first paint to avoid a flash of the wrong theme. -->
     <script>
         (function () {
             var stored = null;
             try { stored = localStorage.getItem('cheffy-theme'); } catch (e) {}
+            if (stored !== 'nord' && stored !== 'night') stored = null;
             var theme = stored || (window.matchMedia
                 && window.matchMedia('(prefers-color-scheme: dark)').matches
-                ? 'dark' : 'light');
+                ? 'night' : 'nord');
             document.documentElement.setAttribute('data-theme', theme);
         })();
     </script>
 </head>
-<body>
-    <!-- Header (matches subpages for consistent logo spot + size) -->
-    <header>
-        <div class="container">
-            <div class="logo">
-                <a href="index.html" class="logo-link" style="text-decoration: none; color: inherit; display: flex; align-items: center;">
-                    <img src="images/icons/logo.png" alt="Cheffy Logo">
-                    <h1>Cheffy</h1>
-                </a>
-            </div>
-            <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle dark mode" title="Toggle dark mode">
-                <span class="icon-sun" aria-hidden="true">☀</span>
-                <span class="icon-moon" aria-hidden="true">☾</span>
+<body hx-boost="true" class="bg-base-100 text-base-content font-sans antialiased min-h-screen">
+
+    <!-- Header / Navbar ---------------------------------------------------- -->
+    <header class="navbar bg-base-100 border-b border-base-200 sticky top-0 z-30 px-4 sm:px-8">
+        <div class="navbar-start">
+            <a href="index.html" class="flex items-center gap-2 hover:opacity-80 transition-opacity">
+                <img src="images/icons/logo.png" alt="Cheffy" class="h-10 w-10 rounded-xl">
+                <span class="text-2xl font-extrabold tracking-tight">Cheffy</span>
+            </a>
+        </div>
+
+        <div class="navbar-end">
+            <!-- Light/dark toggle. Two themes only: nord ↔ night. -->
+            <button
+                x-data="{
+                    theme: document.documentElement.getAttribute('data-theme') || 'nord',
+                    toggle() {
+                        this.theme = this.theme === 'night' ? 'nord' : 'night';
+                        document.documentElement.setAttribute('data-theme', this.theme);
+                        try { localStorage.setItem('cheffy-theme', this.theme); } catch (e) {}
+                    },
+                }"
+                @click="toggle()"
+                type="button"
+                class="btn btn-ghost btn-circle"
+                :aria-label="theme === 'night' ? 'Switch to light mode' : 'Switch to dark mode'"
+                :title="theme === 'night' ? 'Switch to light mode' : 'Switch to dark mode'"
+            >
+                <!-- Moon (shown on light theme) -->
+                <svg x-show="theme === 'nord'" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                </svg>
+                <!-- Sun (shown on dark theme) -->
+                <svg x-show="theme === 'night'" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="4" />
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+                </svg>
             </button>
         </div>
     </header>
 
-    <!-- Hero Section -->
-    <section id="hero">
-        <div class="container">
-            <div class="hero-content">
-                <div class="hero-main-text">
-                    <h1>The meal planner for people who don't want to think about dinner anymore.</h1>
+    <!-- Hero ---------------------------------------------------------------- -->
+    <section class="hero bg-base-100">
+        <div class="hero-content max-w-6xl mx-auto px-4 py-20 lg:py-28 text-center">
+            <div class="max-w-4xl space-y-8">
+                <div class="badge badge-primary badge-outline gap-2 py-3 px-4">
+                    <span class="inline-block w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+                    A meal planning OS, not just a recipe app
                 </div>
-                <div class="hero-details">
-                    <p><strong>575,000+ recipes</strong> — depth in every corner. No SEO fluff, no 20-paragraph life stories. Just recipes. Plan your week on a familiar calendar. Shop aisle by aisle, or send the whole cart to Instacart. Cook hands-free with a wave.</p>
-                    <p><strong>30 days free — no email, no subscription to start.</strong></p>
-                    <div class="app-buttons">
-                        <a href="#" class="app-button app-store">
-                            <img src="https://developer.apple.com/app-store/marketing/guidelines/images/badge-download-on-the-app-store.svg" alt="Download on the App Store">
-                        </a>
-                        <a href="#" class="app-button google-play">
-                            <img src="https://play.google.com/intl/en_us/badges/images/generic/en_badge_web_generic.png" alt="Get it on Google Play">
-                        </a>
+
+                <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-tight tracking-tight">
+                    The meal planner for people who don't want to think about
+                    <span class="bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">dinner</span>
+                    anymore.
+                </h1>
+
+                <p class="text-lg sm:text-xl opacity-80 max-w-2xl mx-auto leading-relaxed">
+                    <strong class="text-base-content">575,000+ recipes</strong> — depth in every corner. No SEO fluff, no 20-paragraph life stories. Just recipes. Plan your week on a familiar calendar. Shop aisle by aisle, or send the whole cart to Instacart. Cook hands-free with a wave.
+                </p>
+
+                <div class="inline-flex items-center gap-2 text-base-content/80 font-semibold">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+                    </svg>
+                    <span>30 days free — no email, no card.</span>
+                </div>
+
+                <div class="flex flex-wrap justify-center items-center gap-4 pt-2">
+                    <a href="#" aria-label="Download on the App Store" class="inline-block hover:scale-105 transition-transform">
+                        <img src="https://developer.apple.com/app-store/marketing/guidelines/images/badge-download-on-the-app-store.svg" alt="Download on the App Store" class="h-12">
+                    </a>
+                    <a href="#" aria-label="Get it on Google Play" class="inline-block hover:scale-105 transition-transform">
+                        <img src="https://play.google.com/intl/en_us/badges/images/generic/en_badge_web_generic.png" alt="Get it on Google Play" class="h-16">
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features ------------------------------------------------------------ -->
+    <section id="features" class="py-20 px-4 bg-base-200/50">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-14">
+                <h2 class="text-4xl sm:text-5xl font-extrabold tracking-tight mb-4">Why choose Cheffy?</h2>
+                <p class="text-lg opacity-70 max-w-2xl mx-auto">Everything a weekly cook needs, nothing they don't.</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Library -->
+                <div class="card bg-base-100 shadow-md hover:shadow-2xl hover:-translate-y-1 transition-all duration-300">
+                    <div class="card-body">
+                        <div class="text-4xl mb-2" aria-hidden="true">📚</div>
+                        <h3 class="card-title text-xl">A library most apps can't match</h3>
+                        <p class="opacity-80">575,000+ recipes. Where the depth shows up:</p>
+                        <ul class="mt-2 space-y-1.5 text-sm">
+                            <li class="flex justify-between gap-3">
+                                <span class="opacity-80">High-protein Mexican Stovetop breakfasts</span>
+                                <span class="badge badge-primary badge-outline font-semibold">8,557</span>
+                            </li>
+                            <li class="flex justify-between gap-3">
+                                <span class="opacity-80">Low-sugar Italian Oven lunches</span>
+                                <span class="badge badge-primary badge-outline font-semibold">6,234</span>
+                            </li>
+                            <li class="flex justify-between gap-3">
+                                <span class="opacity-80">Low-calorie Indian Instant Pot dinners</span>
+                                <span class="badge badge-primary badge-outline font-semibold">8,592</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Calendar -->
+                <div class="card bg-base-100 shadow-md hover:shadow-2xl hover:-translate-y-1 transition-all duration-300">
+                    <div class="card-body">
+                        <div class="text-4xl mb-2" aria-hidden="true">📅</div>
+                        <h3 class="card-title text-xl">A calendar that runs your kitchen</h3>
+                        <p class="opacity-80">A calendar you already know how to use. Tap a day to add a meal. Reshape your week by copying it forward when you find a rhythm, or moving meals when life changes.</p>
+                    </div>
+                </div>
+
+                <!-- AI -->
+                <div class="card bg-base-100 shadow-md hover:shadow-2xl hover:-translate-y-1 transition-all duration-300">
+                    <div class="card-body">
+                        <div class="text-4xl mb-2" aria-hidden="true">✨</div>
+                        <h3 class="card-title text-xl">AI recipe creation</h3>
+                        <p class="opacity-80">Generate a recipe from a natural-language description, scan from a cookbook with the camera, or import from any recipe URL. Four ways to create, one consistent result.</p>
+                    </div>
+                </div>
+
+                <!-- Hands-free -->
+                <div class="card bg-base-100 shadow-md hover:shadow-2xl hover:-translate-y-1 transition-all duration-300">
+                    <div class="card-body">
+                        <div class="text-4xl mb-2" aria-hidden="true">👋</div>
+                        <h3 class="card-title text-xl">Hands-free cook mode</h3>
+                        <p class="opacity-80">Wave over your phone to advance a step. Hold near to go back. Works with wet, messy, floury hands. Your screen stays awake the whole time.</p>
+                    </div>
+                </div>
+
+                <!-- Shopping -->
+                <div class="card bg-base-100 shadow-md hover:shadow-2xl hover:-translate-y-1 transition-all duration-300">
+                    <div class="card-body">
+                        <div class="text-4xl mb-2" aria-hidden="true">🛒</div>
+                        <h3 class="card-title text-xl">Smart shopping, aisle by aisle</h3>
+                        <p class="opacity-80">Your meal plan generates a shopping list organized across 10 grocery aisles — produce, dairy, pantry, and more. One tap sends the whole cart to Instacart. Real API, not a deep-link search.</p>
+                    </div>
+                </div>
+
+                <!-- Recipe completeness -->
+                <div class="card bg-base-100 shadow-md hover:shadow-2xl hover:-translate-y-1 transition-all duration-300">
+                    <div class="card-body">
+                        <div class="text-4xl mb-2" aria-hidden="true">🥗</div>
+                        <h3 class="card-title text-xl">Every recipe, fully loaded</h3>
+                        <p class="opacity-80">Photo on every card. Full nutrition on every recipe — calories, protein, fiber, carbs. Metric and imperial versions side by side. Switch with one setting, no math.</p>
                     </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Features Section -->
-    <section id="features">
-        <div class="container">
-            <h2>Why Choose Cheffy?</h2>
-            <div class="features-grid">
-                <div class="feature-card">
-                    <div class="feature-icon ratings"></div>
-                    <h3>A Library Most Apps Can't Match</h3>
-                    <p>575,000+ recipes. Where the depth shows up:</p>
-                    <ul class="feature-list">
-                        <li>Mexican grill high-protein dinners — <strong>8,853</strong></li>
-                        <li>Indian Instant Pot high-protein dinners — <strong>4,334</strong></li>
-                        <li>Vegan sheet-pan high-protein dinners — <strong>3,801</strong></li>
-                    </ul>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon plan"></div>
-                    <h3>A Calendar That Runs Your Kitchen</h3>
-                    <p>A calendar you already know how to use. Tap a day to add a meal. Reshape your week by copying it forward when you find a rhythm, or moving meals when life changes.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon ai"></div>
-                    <h3>AI Recipe Creation</h3>
-                    <p>Generate a recipe from a natural-language description, scan from a cookbook with the camera, or import from any recipe URL. Four ways to create, one consistent result.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon hands-free"></div>
-                    <h3>Hands-Free Cook Mode</h3>
-                    <p>Wave over your phone to advance a step. Hold near to go back. Works with wet, messy, floury hands. Your screen stays awake the whole time.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon shop"></div>
-                    <h3>Smart Shopping, Aisle by Aisle</h3>
-                    <p>Your meal plan generates a shopping list organized across 10 grocery aisles — produce, dairy, pantry, and more. One tap sends the whole cart to Instacart. Real API, not a deep-link search.</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon speed"></div>
-                    <h3>Every Recipe, Fully Loaded</h3>
-                    <p>Photo on every card. Full nutrition on every recipe — calories, protein, fiber, carbs. Metric and imperial versions side by side. Switch with one setting, no math.</p>
-                </div>
+    <!-- Screenshots --------------------------------------------------------- -->
+    <section id="screenshots" class="py-20 px-4">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-14">
+                <h2 class="text-4xl sm:text-5xl font-extrabold tracking-tight mb-4">See it in action</h2>
+                <p class="text-lg opacity-70">From planning to plate.</p>
             </div>
-        </div>
-    </section>
 
-    <!-- Screenshots Section -->
-    <section id="screenshots">
-        <div class="container">
-            <h2>See It In Action</h2>
-            <div class="screenshot-slider">
-                <div class="screenshot-container">
-                    <div class="screenshot-slide active">
-                        <img src="images/screenshots/01.png" alt="Discover recipes with swipe-based search">
-                        <img src="images/screenshots/02.png" alt="AI recipe creation — scan, create, or import">
-                        <img src="images/screenshots/03.png" alt="Advanced filtering by diet, cuisine, and nutrition">
+            <div
+                x-data="{
+                    slide: 0,
+                    total: 3,
+                    interval: 7000,
+                    timer: null,
+                    start() {
+                        if (this.timer) return;
+                        this.timer = setInterval(() => { this.slide = (this.slide + 1) % this.total; }, this.interval);
+                    },
+                    stop() {
+                        if (this.timer) { clearInterval(this.timer); this.timer = null; }
+                    },
+                    go(i) { this.slide = i; this.stop(); this.start(); },
+                }"
+                x-init="start()"
+                class="relative"
+            >
+                <!-- Slides. All three share the same grid cell (row-start-1
+                     col-start-1) so during the crossfade both visible slides
+                     layer on top of each other instead of stacking vertically.
+                     Without this, Alpine's leave (300ms) + enter (500ms)
+                     overlap puts both slides in normal flow simultaneously,
+                     doubling the section's height and shifting the whole page
+                     until the leaving slide finally hits display:none. -->
+                <div class="grid">
+                    <div x-show="slide === 0" x-transition:enter="transition ease-out duration-500" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-300" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="row-start-1 col-start-1 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+                        <img src="images/screenshots/01.png" alt="Discover recipes with swipe-based search" class="rounded-2xl shadow-md w-full object-contain bg-base-200" loading="lazy">
+                        <img src="images/screenshots/02.png" alt="AI recipe creation — scan, create, or import" class="rounded-2xl shadow-md w-full object-contain bg-base-200" loading="lazy">
+                        <img src="images/screenshots/03.png" alt="Advanced filtering by diet, cuisine, and nutrition" class="rounded-2xl shadow-md w-full object-contain bg-base-200" loading="lazy">
                     </div>
-                    <div class="screenshot-slide">
-                        <img src="images/screenshots/04.png" alt="Weekly meal planning view">
-                        <img src="images/screenshots/05.png" alt="Monthly food calendar overview">
-                        <img src="images/screenshots/06.png" alt="Step-by-step cook mode">
+                    <div x-show="slide === 1" x-transition:enter="transition ease-out duration-500" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-300" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="row-start-1 col-start-1 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+                        <img src="images/screenshots/04.png" alt="Weekly meal planning view" class="rounded-2xl shadow-md w-full object-contain bg-base-200" loading="lazy">
+                        <img src="images/screenshots/05.png" alt="Monthly food calendar overview" class="rounded-2xl shadow-md w-full object-contain bg-base-200" loading="lazy">
+                        <img src="images/screenshots/06.png" alt="Step-by-step cook mode" class="rounded-2xl shadow-md w-full object-contain bg-base-200" loading="lazy">
                     </div>
-                    <div class="screenshot-slide">
-                        <img src="images/screenshots/07.png" alt="Complete nutrition tracking">
-                        <img src="images/screenshots/08.png" alt="Shopping list export to Instacart">
+                    <div x-show="slide === 2" x-transition:enter="transition ease-out duration-500" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-300" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="row-start-1 col-start-1 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 max-w-3xl mx-auto">
+                        <img src="images/screenshots/07.png" alt="Complete nutrition tracking" class="rounded-2xl shadow-md w-full object-contain bg-base-200" loading="lazy">
+                        <img src="images/screenshots/08.png" alt="Shopping list export to Instacart" class="rounded-2xl shadow-md w-full object-contain bg-base-200" loading="lazy">
                     </div>
                 </div>
-                <div class="screenshot-nav">
-                    <!-- Dots will be generated by JS -->
+
+                <!-- Dots -->
+                <div class="flex justify-center gap-3 mt-8">
+                    <template x-for="i in total" :key="i">
+                        <button
+                            type="button"
+                            @click="go(i - 1)"
+                            :class="slide === (i - 1) ? 'bg-primary w-8' : 'bg-base-300 hover:bg-base-content/30 w-3'"
+                            class="h-3 rounded-full transition-all duration-300"
+                            :aria-label="'Show slide ' + i"
+                        ></button>
+                    </template>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- How It Works Section -->
-    <section id="how-it-works">
-        <div class="container">
-            <h2>How It Works</h2>
-            <div class="steps">
-                <div class="step">
-                    <div class="step-number">1</div>
-                    <h3>Plan</h3>
-                    <p>Tap any day on the calendar. Add a recipe from search, your favorites, or generate one with AI.</p>
+    <!-- How It Works -------------------------------------------------------- -->
+    <section id="how-it-works" class="py-20 px-4 bg-base-200/50">
+        <div class="max-w-5xl mx-auto">
+            <div class="text-center mb-14">
+                <h2 class="text-4xl sm:text-5xl font-extrabold tracking-tight mb-4">How it works</h2>
+                <p class="text-lg opacity-70">Three steps. Every week.</p>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-6">
+                <div class="card bg-base-100 shadow-md hover:shadow-xl transition-shadow">
+                    <div class="card-body items-center text-center">
+                        <div class="w-16 h-16 rounded-full bg-primary text-primary-content text-2xl font-extrabold flex items-center justify-center shadow-lg mb-2">1</div>
+                        <h3 class="card-title text-xl">Plan</h3>
+                        <p class="opacity-80">Tap any day on the calendar. Add a recipe from search, your favorites, or generate one with AI.</p>
+                    </div>
                 </div>
-                <div class="step">
-                    <div class="step-number">2</div>
-                    <h3>Shop</h3>
-                    <p>Your shopping list generates automatically, grouped by aisle. One tap sends it to Instacart.</p>
+                <div class="card bg-base-100 shadow-md hover:shadow-xl transition-shadow">
+                    <div class="card-body items-center text-center">
+                        <div class="w-16 h-16 rounded-full bg-primary text-primary-content text-2xl font-extrabold flex items-center justify-center shadow-lg mb-2">2</div>
+                        <h3 class="card-title text-xl">Shop</h3>
+                        <p class="opacity-80">Your shopping list generates automatically, grouped by aisle. One tap sends it to Instacart.</p>
+                    </div>
                 </div>
-                <div class="step">
-                    <div class="step-number">3</div>
-                    <h3>Cook</h3>
-                    <p>Hands-free cook mode walks you through each step. Wave your hand to advance.</p>
+                <div class="card bg-base-100 shadow-md hover:shadow-xl transition-shadow">
+                    <div class="card-body items-center text-center">
+                        <div class="w-16 h-16 rounded-full bg-primary text-primary-content text-2xl font-extrabold flex items-center justify-center shadow-lg mb-2">3</div>
+                        <h3 class="card-title text-xl">Cook</h3>
+                        <p class="opacity-80">Hands-free cook mode walks you through each step. Wave your hand to advance.</p>
+                    </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- Pricing Section -->
-    <section id="pricing">
-        <div class="container">
-            <h2>Pricing</h2>
-            <p class="pricing-lead">Full access for 30 days, free — no email, no subscription required to start. After that:</p>
-            <div class="pricing-grid">
-                <div class="pricing-card">
-                    <h3>Monthly</h3>
-                    <p class="pricing-amount">$5<span>/month</span></p>
-                    <p class="pricing-note">Flexible, cancel anytime.</p>
+    <!-- Pricing ------------------------------------------------------------- -->
+    <section id="pricing" class="py-20 px-4">
+        <div class="max-w-5xl mx-auto">
+            <div class="text-center mb-14">
+                <h2 class="text-4xl sm:text-5xl font-extrabold tracking-tight mb-4">Pricing</h2>
+                <p class="text-lg opacity-70 max-w-2xl mx-auto">Full access for 30 days, free — no email, no subscription required to start. After that:</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-6 max-w-3xl mx-auto">
+                <div class="card bg-base-100 shadow-md hover:shadow-xl transition-shadow">
+                    <div class="card-body items-center text-center">
+                        <h3 class="text-xl font-bold opacity-70">Monthly</h3>
+                        <div class="my-3">
+                            <span class="text-5xl font-extrabold">$5</span>
+                            <span class="text-lg opacity-60">/month</span>
+                        </div>
+                        <p class="opacity-70">Flexible, cancel anytime.</p>
+                    </div>
                 </div>
-                <div class="pricing-card pricing-card-featured">
-                    <div class="pricing-badge">Save 17%</div>
-                    <h3>Annual</h3>
-                    <p class="pricing-amount">$50<span>/year</span></p>
-                    <p class="pricing-note">Just $4.17/month.</p>
+
+                <div class="card bg-base-100 ring-2 ring-primary shadow-md hover:shadow-xl hover:-translate-y-1 transition-all duration-300 relative">
+                    <div class="absolute top-4 right-4 badge badge-primary font-semibold">Save 17%</div>
+                    <div class="card-body items-center text-center">
+                        <h3 class="text-xl font-bold text-primary">Annual</h3>
+                        <div class="my-3">
+                            <span class="text-5xl font-extrabold">$50</span>
+                            <span class="text-lg opacity-60">/year</span>
+                        </div>
+                        <p class="opacity-70">Just $4.17/month.</p>
+                    </div>
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- FAQ Section -->
-    <section id="faq">
-        <div class="container">
-            <h2>Frequently Asked Questions</h2>
-            <div class="faq-list">
-                <details class="faq-item">
-                    <summary>How do I cancel?</summary>
-                    <p>Cancel anytime. On iPhone: device Settings → Apple ID → Subscriptions → Cheffy → Cancel. On Android: Play Store app → profile → Payments &amp; subscriptions → Subscriptions → Cheffy → Cancel. Your premium access continues until the end of the current billing period.</p>
-                </details>
-                <details class="faq-item">
-                    <summary>Does it work offline?</summary>
-                    <p>Yes. Your meal plan, saved recipes, and shopping list are stored on your device and work without signal. AI features (creating recipes from text, scanning photos, importing from URLs) need an internet connection. When you're back online, your plan syncs across your devices automatically.</p>
-                </details>
-                <details class="faq-item">
-                    <summary>Is my data private?</summary>
-                    <p>Yes. Your recipes, meal plans, and shopping lists belong to you and aren't sold or shared. We use standard processors (Supabase for storage, PostHog for anonymous analytics, RevenueCat for subscription management) under contract to operate the app. Full details in our <a href="privacy-policy.html">Privacy Policy</a>.</p>
-                </details>
-                <details class="faq-item">
-                    <summary>Can I share with family?</summary>
-                    <p>Not yet — Cheffy is single-user today. Shared meal planning for households is one of the most-requested features, and it's on the roadmap. <a href="mailto:hello@cheffyapp.recipes">Email me</a> and I'll put you on the list to notify when it ships.</p>
-                </details>
-                <details class="faq-item">
-                    <summary>How accurate are AI recipes?</summary>
-                    <p>Most of the time, very. The AI pulls from tested recipe structures and preserves ingredients, quantities, and steps when you import from the web or scan from a photo. That said, AI isn't perfect — occasionally an ingredient gets misread or a step is off. If you hit a bad recipe, <a href="mailto:hello@cheffyapp.recipes">let me know</a> — the more reports I get, the better the model gets.</p>
-                </details>
+    <!-- FAQ ----------------------------------------------------------------- -->
+    <section id="faq" class="py-20 px-4 bg-base-200/50">
+        <div class="max-w-3xl mx-auto">
+            <div class="text-center mb-14">
+                <h2 class="text-4xl sm:text-5xl font-extrabold tracking-tight mb-4">Frequently asked questions</h2>
+            </div>
+
+            <div class="space-y-3">
+                <div class="collapse collapse-plus bg-base-100 shadow-sm border border-base-200">
+                    <input type="checkbox" />
+                    <div class="collapse-title text-lg font-semibold">How do I cancel?</div>
+                    <div class="collapse-content opacity-80">
+                        <p>Cancel anytime. On iPhone: device Settings → Apple ID → Subscriptions → Cheffy → Cancel. On Android: Play Store app → profile → Payments &amp; subscriptions → Subscriptions → Cheffy → Cancel. Your premium access continues until the end of the current billing period.</p>
+                    </div>
+                </div>
+
+                <div class="collapse collapse-plus bg-base-100 shadow-sm border border-base-200">
+                    <input type="checkbox" />
+                    <div class="collapse-title text-lg font-semibold">Does it work offline?</div>
+                    <div class="collapse-content opacity-80">
+                        <p>Yes. Your meal plan, saved recipes, and shopping list are stored on your device and work without signal. AI features (creating recipes from text, scanning photos, importing from URLs) need an internet connection. When you're back online, your plan syncs across your devices automatically.</p>
+                    </div>
+                </div>
+
+                <div class="collapse collapse-plus bg-base-100 shadow-sm border border-base-200">
+                    <input type="checkbox" />
+                    <div class="collapse-title text-lg font-semibold">Is my data private?</div>
+                    <div class="collapse-content opacity-80">
+                        <p>Yes. Your recipes, meal plans, and shopping lists belong to you and aren't sold or shared. We use standard processors (Supabase for storage, PostHog for anonymous analytics, RevenueCat for subscription management) under contract to operate the app. Full details in our <a href="privacy-policy.html" class="link link-primary">Privacy Policy</a>.</p>
+                    </div>
+                </div>
+
+                <div class="collapse collapse-plus bg-base-100 shadow-sm border border-base-200">
+                    <input type="checkbox" />
+                    <div class="collapse-title text-lg font-semibold">Can I share with family?</div>
+                    <div class="collapse-content opacity-80">
+                        <p>Not yet — Cheffy is single-user today. Shared meal planning for households is one of the most-requested features, and it's on the roadmap. <a href="mailto:hello@cheffyapp.recipes" class="link link-primary">Email me</a> and I'll put you on the list to notify when it ships.</p>
+                    </div>
+                </div>
+
+                <div class="collapse collapse-plus bg-base-100 shadow-sm border border-base-200">
+                    <input type="checkbox" />
+                    <div class="collapse-title text-lg font-semibold">How accurate are AI recipes?</div>
+                    <div class="collapse-content opacity-80">
+                        <p>Most of the time, very. The AI pulls from tested recipe structures and preserves ingredients, quantities, and steps when you import from the web or scan from a photo. That said, AI isn't perfect — occasionally an ingredient gets misread or a step is off. If you hit a bad recipe, <a href="mailto:hello@cheffyapp.recipes" class="link link-primary">let me know</a> — the more reports I get, the better the model gets.</p>
+                    </div>
+                </div>
             </div>
         </div>
     </section>
 
-    <!-- Download Section -->
-    <section id="download">
-        <div class="container">
-            <p>Plan a week. Shop it in one tap. Cook it hands-free.</p>
-            <p><strong>Simple. Fast. Delicious.</strong> 30 days free to see for yourself.</p>
-            <div class="app-buttons">
-                <a href="#" class="app-button app-store">
-                    <img src="https://developer.apple.com/app-store/marketing/guidelines/images/badge-download-on-the-app-store.svg" alt="Download on the App Store">
+    <!-- Download CTA -------------------------------------------------------- -->
+    <section id="download" class="py-20 px-4 bg-base-100 border-t border-base-200">
+        <div class="max-w-3xl mx-auto text-center space-y-6">
+            <h2 class="text-4xl sm:text-5xl font-extrabold tracking-tight">Plan a week. Shop it in one tap. Cook it hands-free.</h2>
+            <p class="text-xl opacity-70"><strong class="text-base-content">Simple. Fast. Delicious.</strong> 30 days free to see for yourself.</p>
+
+            <div class="flex flex-wrap justify-center items-center gap-4 pt-4">
+                <a href="#" aria-label="Download on the App Store" class="inline-block hover:scale-105 transition-transform">
+                    <img src="https://developer.apple.com/app-store/marketing/guidelines/images/badge-download-on-the-app-store.svg" alt="Download on the App Store" class="h-12">
                 </a>
-                <a href="#" class="app-button google-play">
-                    <img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play">
+                <a href="#" aria-label="Get it on Google Play" class="inline-block hover:scale-105 transition-transform">
+                    <img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get it on Google Play" class="h-16">
                 </a>
             </div>
         </div>
     </section>
 
-    <!-- Footer -->
-    <footer>
-        <div class="container">
-            <div class="simple-footer">
-                <div class="footer-logo">
-                    <img src="images/icons/logo.png" alt="Cheffy Logo">
-                </div>
-                <p>&copy; 2026 Cheffy. All rights reserved. <a href="privacy-policy.html">Privacy Policy</a> | <a href="terms-of-service.html">Terms of Service</a> | <a href="delete-account.html">Delete Account</a> | <a href="support.html">Support</a></p>
+    <!-- Footer -------------------------------------------------------------- -->
+    <footer class="footer footer-center bg-base-300 text-base-content p-10 gap-3">
+        <aside>
+            <img src="images/icons/logo.png" alt="Cheffy Logo" class="h-12 w-12 rounded-xl">
+            <p class="font-semibold">Cheffy</p>
+            <p class="opacity-70 text-sm">&copy; 2026 Cheffy. All rights reserved.</p>
+        </aside>
+        <nav>
+            <div class="flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm">
+                <a href="privacy-policy.html" class="link link-hover">Privacy Policy</a>
+                <span class="opacity-30">·</span>
+                <a href="terms-of-service.html" class="link link-hover">Terms of Service</a>
+                <span class="opacity-30">·</span>
+                <a href="delete-account.html" class="link link-hover">Delete Account</a>
+                <span class="opacity-30">·</span>
+                <a href="support.html" class="link link-hover">Support</a>
             </div>
-        </div>
+        </nav>
     </footer>
 
-    <!-- JavaScript -->
-    <script src="js/main.js"></script>
 </body>
 </html>
