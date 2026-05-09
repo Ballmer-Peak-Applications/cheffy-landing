@@ -232,6 +232,13 @@
                 <p class="text-lg opacity-70">From planning to plate.</p>
             </div>
 
+            <!-- Desktop carousel: 3 grouped slides (3+3+2 phone screenshots).
+                 Hidden on mobile because stacking 2-3 screenshots vertically
+                 per slide caused the section height to vary between slides
+                 (slide 3 had 2 images vs 3 on slides 1-2), which yanked the
+                 page below it on every cycle. Mobile gets its own carousel
+                 below with 8 individual single-image slides — uniform
+                 height → no jank. -->
             <div
                 x-data="{
                     slide: 0,
@@ -248,7 +255,7 @@
                     go(i) { this.slide = i; this.stop(); this.start(); },
                 }"
                 x-init="start()"
-                class="relative"
+                class="relative hidden sm:block"
             >
                 <!-- Slides. All three share the same grid cell (row-start-1
                      col-start-1) so during the crossfade both visible slides
@@ -258,17 +265,17 @@
                      doubling the section's height and shifting the whole page
                      until the leaving slide finally hits display:none. -->
                 <div class="grid">
-                    <div x-show="slide === 0" x-transition:enter="transition ease-out duration-500" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-300" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="row-start-1 col-start-1 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+                    <div x-show="slide === 0" x-transition:enter="transition ease-out duration-500" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-300" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="row-start-1 col-start-1 grid grid-cols-3 gap-6">
                         <img src="images/screenshots/01.png" alt="Discover recipes with swipe-based search" class="rounded-2xl shadow-md w-full object-contain bg-base-200" loading="lazy">
                         <img src="images/screenshots/02.png" alt="AI recipe creation — scan, create, or import" class="rounded-2xl shadow-md w-full object-contain bg-base-200" loading="lazy">
                         <img src="images/screenshots/03.png" alt="Advanced filtering by diet, cuisine, and nutrition" class="rounded-2xl shadow-md w-full object-contain bg-base-200" loading="lazy">
                     </div>
-                    <div x-show="slide === 1" x-transition:enter="transition ease-out duration-500" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-300" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="row-start-1 col-start-1 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+                    <div x-show="slide === 1" x-transition:enter="transition ease-out duration-500" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-300" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="row-start-1 col-start-1 grid grid-cols-3 gap-6">
                         <img src="images/screenshots/04.png" alt="Weekly meal planning view" class="rounded-2xl shadow-md w-full object-contain bg-base-200" loading="lazy">
                         <img src="images/screenshots/05.png" alt="Monthly food calendar overview" class="rounded-2xl shadow-md w-full object-contain bg-base-200" loading="lazy">
                         <img src="images/screenshots/06.png" alt="Step-by-step cook mode" class="rounded-2xl shadow-md w-full object-contain bg-base-200" loading="lazy">
                     </div>
-                    <div x-show="slide === 2" x-transition:enter="transition ease-out duration-500" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-300" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="row-start-1 col-start-1 grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 max-w-3xl mx-auto">
+                    <div x-show="slide === 2" x-transition:enter="transition ease-out duration-500" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-300" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="row-start-1 col-start-1 grid grid-cols-2 gap-6 max-w-3xl mx-auto">
                         <img src="images/screenshots/07.png" alt="Complete nutrition tracking" class="rounded-2xl shadow-md w-full object-contain bg-base-200" loading="lazy">
                         <img src="images/screenshots/08.png" alt="Shopping list export to Instacart" class="rounded-2xl shadow-md w-full object-contain bg-base-200" loading="lazy">
                     </div>
@@ -282,6 +289,63 @@
                             @click="go(i - 1)"
                             :class="slide === (i - 1) ? 'bg-primary w-8' : 'bg-base-300 hover:bg-base-content/30 w-3'"
                             class="h-3 rounded-full transition-all duration-300"
+                            :aria-label="'Show slide ' + i"
+                        ></button>
+                    </template>
+                </div>
+            </div>
+
+            <!-- Mobile carousel: 8 single-image slides. Each slide is one
+                 screenshot at full mobile width — uniform height across all
+                 8 means the section never changes size as it cycles, so the
+                 page below stays put (this was the jank source on the
+                 grouped desktop layout: slide 3 was 2 images stacked while
+                 slides 1-2 were 3 stacked, shrinking the section by ~33%
+                 every cycle). The grid + row-start-1 trick keeps the
+                 crossfade overlapping in the same cell. -->
+            <div
+                x-data="{
+                    slide: 0,
+                    total: 8,
+                    interval: 5000,
+                    timer: null,
+                    start() {
+                        if (this.timer) return;
+                        this.timer = setInterval(() => { this.slide = (this.slide + 1) % this.total; }, this.interval);
+                    },
+                    stop() {
+                        if (this.timer) { clearInterval(this.timer); this.timer = null; }
+                    },
+                    go(i) { this.slide = i; this.stop(); this.start(); },
+                }"
+                x-init="start()"
+                class="relative block sm:hidden max-w-xs mx-auto"
+            >
+                <div class="grid">
+                    <template x-for="(shot, i) in [
+                        { src: 'images/screenshots/01.png', alt: 'Discover recipes with swipe-based search' },
+                        { src: 'images/screenshots/02.png', alt: 'AI recipe creation — scan, create, or import' },
+                        { src: 'images/screenshots/03.png', alt: 'Advanced filtering by diet, cuisine, and nutrition' },
+                        { src: 'images/screenshots/04.png', alt: 'Weekly meal planning view' },
+                        { src: 'images/screenshots/05.png', alt: 'Monthly food calendar overview' },
+                        { src: 'images/screenshots/06.png', alt: 'Step-by-step cook mode' },
+                        { src: 'images/screenshots/07.png', alt: 'Complete nutrition tracking' },
+                        { src: 'images/screenshots/08.png', alt: 'Shopping list export to Instacart' },
+                    ]" :key="i">
+                        <div x-show="slide === i" x-transition:enter="transition ease-out duration-500" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-300" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="row-start-1 col-start-1">
+                            <img :src="shot.src" :alt="shot.alt" class="rounded-2xl shadow-md w-full object-contain bg-base-200" loading="lazy">
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Dots -->
+                <div class="flex justify-center gap-2 mt-6 flex-wrap">
+                    <template x-for="i in total" :key="i">
+                        <button
+                            type="button"
+                            @click="go(i - 1)"
+                            :class="slide === (i - 1) ? 'bg-primary w-6' : 'bg-base-300 hover:bg-base-content/30 w-2.5'"
+                            class="h-2.5 rounded-full transition-all duration-300"
                             :aria-label="'Show slide ' + i"
                         ></button>
                     </template>
