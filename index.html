@@ -245,9 +245,15 @@
                  below with 8 individual single-image slides — uniform
                  height → no jank.
 
+                 Screenshots are served as lossless WebP (cwebp -z 9). These
+                 decode pixel-for-pixel identical to the PNG masters kept
+                 alongside them in images/screenshots/ (verified at 0
+                 differing pixels) at 56% fewer bytes — 7.4 MB -> 3.3 MB
+                 across all eight.
+
                  Height stability here rests on three things: every <img>
                  carries its intrinsic width/height so the box is reserved
-                 before the (lazy, multi-MB) PNG arrives; the non-first slides
+                 before the lazy image arrives; the non-first slides
                  are x-cloak'd so they don't render stacked while Alpine is
                  still loading; and slide 3's width is derived from the 3-col
                  track so its 2 columns are exactly as wide as the other
@@ -279,18 +285,18 @@
                      until the leaving slide finally hits display:none. -->
                 <div class="grid">
                     <div x-show="slide === 0" x-transition:enter="transition ease-out duration-500" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-300" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="row-start-1 col-start-1 grid grid-cols-3 gap-6">
-                        <img src="images/screenshots/01.png" alt="Discover recipes with swipe-based search" width="1242" height="2688" class="rounded-2xl shadow-md w-full object-contain bg-base-200" loading="lazy">
-                        <img src="images/screenshots/02.png" alt="AI recipe creation — scan, create, or import" width="1242" height="2688" class="rounded-2xl shadow-md w-full object-contain bg-base-200" loading="lazy">
-                        <img src="images/screenshots/03.png" alt="Advanced filtering by diet, cuisine, and nutrition" width="1242" height="2688" class="rounded-2xl shadow-md w-full object-contain bg-base-200" loading="lazy">
+                        <img src="images/screenshots/01.webp" alt="Discover recipes with swipe-based search" width="1242" height="2688" class="rounded-2xl shadow-md w-full object-contain bg-base-200" loading="lazy">
+                        <img src="images/screenshots/02.webp" alt="AI recipe creation — scan, create, or import" width="1242" height="2688" class="rounded-2xl shadow-md w-full object-contain bg-base-200" loading="lazy">
+                        <img src="images/screenshots/03.webp" alt="Advanced filtering by diet, cuisine, and nutrition" width="1242" height="2688" class="rounded-2xl shadow-md w-full object-contain bg-base-200" loading="lazy">
                     </div>
                     <div x-cloak x-show="slide === 1" x-transition:enter="transition ease-out duration-500" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-300" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="row-start-1 col-start-1 grid grid-cols-3 gap-6">
-                        <img src="images/screenshots/04.png" alt="Weekly meal planning view" width="1242" height="2688" class="rounded-2xl shadow-md w-full object-contain bg-base-200" loading="lazy">
-                        <img src="images/screenshots/05.png" alt="Monthly food calendar overview" width="1242" height="2688" class="rounded-2xl shadow-md w-full object-contain bg-base-200" loading="lazy">
-                        <img src="images/screenshots/06.png" alt="Step-by-step cook mode" width="1242" height="2688" class="rounded-2xl shadow-md w-full object-contain bg-base-200" loading="lazy">
+                        <img src="images/screenshots/04.webp" alt="Weekly meal planning view" width="1242" height="2688" class="rounded-2xl shadow-md w-full object-contain bg-base-200" loading="lazy">
+                        <img src="images/screenshots/05.webp" alt="Monthly food calendar overview" width="1242" height="2688" class="rounded-2xl shadow-md w-full object-contain bg-base-200" loading="lazy">
+                        <img src="images/screenshots/06.webp" alt="Step-by-step cook mode" width="1242" height="2688" class="rounded-2xl shadow-md w-full object-contain bg-base-200" loading="lazy">
                     </div>
                     <div x-cloak x-show="slide === 2" x-transition:enter="transition ease-out duration-500" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-300" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="row-start-1 col-start-1 grid grid-cols-2 gap-6 mx-auto w-[calc((200%_-_24px)/3)]">
-                        <img src="images/screenshots/07.png" alt="Complete nutrition tracking" width="1242" height="2688" class="rounded-2xl shadow-md w-full object-contain bg-base-200" loading="lazy">
-                        <img src="images/screenshots/08.png" alt="Shopping list export to Instacart" width="1242" height="2688" class="rounded-2xl shadow-md w-full object-contain bg-base-200" loading="lazy">
+                        <img src="images/screenshots/07.webp" alt="Complete nutrition tracking" width="1242" height="2688" class="rounded-2xl shadow-md w-full object-contain bg-base-200" loading="lazy">
+                        <img src="images/screenshots/08.webp" alt="Shopping list export to Instacart" width="1242" height="2688" class="rounded-2xl shadow-md w-full object-contain bg-base-200" loading="lazy">
                     </div>
                 </div>
 
@@ -342,14 +348,14 @@
                      page below snaps up and back down. -->
                 <div class="grid aspect-[1242/2688]">
                     <template x-for="(shot, i) in [
-                        { src: 'images/screenshots/01.png', alt: 'Discover recipes with swipe-based search' },
-                        { src: 'images/screenshots/02.png', alt: 'AI recipe creation — scan, create, or import' },
-                        { src: 'images/screenshots/03.png', alt: 'Advanced filtering by diet, cuisine, and nutrition' },
-                        { src: 'images/screenshots/04.png', alt: 'Weekly meal planning view' },
-                        { src: 'images/screenshots/05.png', alt: 'Monthly food calendar overview' },
-                        { src: 'images/screenshots/06.png', alt: 'Step-by-step cook mode' },
-                        { src: 'images/screenshots/07.png', alt: 'Complete nutrition tracking' },
-                        { src: 'images/screenshots/08.png', alt: 'Shopping list export to Instacart' },
+                        { src: 'images/screenshots/01.webp', alt: 'Discover recipes with swipe-based search' },
+                        { src: 'images/screenshots/02.webp', alt: 'AI recipe creation — scan, create, or import' },
+                        { src: 'images/screenshots/03.webp', alt: 'Advanced filtering by diet, cuisine, and nutrition' },
+                        { src: 'images/screenshots/04.webp', alt: 'Weekly meal planning view' },
+                        { src: 'images/screenshots/05.webp', alt: 'Monthly food calendar overview' },
+                        { src: 'images/screenshots/06.webp', alt: 'Step-by-step cook mode' },
+                        { src: 'images/screenshots/07.webp', alt: 'Complete nutrition tracking' },
+                        { src: 'images/screenshots/08.webp', alt: 'Shopping list export to Instacart' },
                     ]" :key="i">
                         <div x-show="slide === i" x-transition:enter="transition ease-out duration-500" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" x-transition:leave="transition ease-in duration-300" x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" class="row-start-1 col-start-1">
                             <img :src="shot.src" :alt="shot.alt" width="1242" height="2688" class="rounded-2xl shadow-md w-full object-contain bg-base-200" loading="lazy">
