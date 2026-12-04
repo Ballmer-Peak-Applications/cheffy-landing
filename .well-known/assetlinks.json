@@ -9,7 +9,32 @@
       "package_name": "com.cheffy.cheffy",
       "sha256_cert_fingerprints": [
         "50:39:6C:54:1A:E0:8C:4E:0D:B3:3E:3B:89:C0:84:9E:03:E2:8F:2D:50:2D:F4:C2:BF:FD:7C:B5:15:89:8C:4A",
-        "CD:70:F6:1F:2E:9A:66:B0:88:35:89:25:7B:E0:29:A6:53:E2:7C:5C:C3:67:99:FA:B0:06:76:05:F5:E5:6E:60"
+        "CD:70:F6:1F:2E:9A:66:B0:88:35:89:25:7B:E0:29:A6:53:E2:7C:5C:C3:67:99:FA:B0:06:76:05:F5:E5:6E:60",
+        "21:7B:9F:F6:12:14:8A:C9:B4:A5:BC:15:F0:F4:45:74:67:C6:71:21:09:84:28:1A:2D:D7:6E:F1:A6:80:8A:4B"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.cheffy.rn.staging",
+      "sha256_cert_fingerprints": [
+        "59:13:BC:23:56:D0:92:34:EA:22:46:97:01:1A:B3:B2:51:6B:11:08:9E:12:70:91:A7:6C:85:D6:43:04:93:55"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.cheffy.rn.dev",
+      "sha256_cert_fingerprints": [
+        "A4:CB:28:3F:B7:60:F4:D2:57:01:5B:05:25:07:85:3A:64:24:72:1E:8F:8E:B9:D7:31:E0:E3:E8:C9:D0:88:83"
       ]
     }
   }
