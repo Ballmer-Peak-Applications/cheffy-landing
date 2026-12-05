@@ -22,7 +22,8 @@
       "namespace": "android_app",
       "package_name": "com.cheffy.rn.staging",
       "sha256_cert_fingerprints": [
-        "59:13:BC:23:56:D0:92:34:EA:22:46:97:01:1A:B3:B2:51:6B:11:08:9E:12:70:91:A7:6C:85:D6:43:04:93:55"
+        "59:13:BC:23:56:D0:92:34:EA:22:46:97:01:1A:B3:B2:51:6B:11:08:9E:12:70:91:A7:6C:85:D6:43:04:93:55",
+        "95:E8:E9:CC:AE:CC:A3:D9:80:FD:F2:9F:C5:82:A7:D9:37:BA:3F:81:A4:0F:9D:B4:BB:0D:84:3D:A9:7F:50:C5"
       ]
     }
   },
