@@ -1,12 +1,43 @@
 {
   "applinks": {
-    "apps": [],
     "details": [
       {
-        "appID": "BMKJQW89J2.recipes.cheffyapp.cheffy",
-        "paths": [
-          "/login-callback",
-          "/login-callback/*"
+        "appIDs": [
+          "JLG2YZ859V.recipes.cheffyapp.cheffy"
+        ],
+        "components": [
+          {
+            "/": "/login-callback"
+          },
+          {
+            "/": "/login-callback/"
+          }
+        ]
+      },
+      {
+        "appIDs": [
+          "JLG2YZ859V.com.cheffy.rn.staging"
+        ],
+        "components": [
+          {
+            "/": "/staging/login-callback"
+          },
+          {
+            "/": "/staging/login-callback/"
+          }
+        ]
+      },
+      {
+        "appIDs": [
+          "JLG2YZ859V.com.cheffy.rn.dev"
+        ],
+        "components": [
+          {
+            "/": "/dev/login-callback"
+          },
+          {
+            "/": "/dev/login-callback/"
+          }
         ]
       }
     ]
