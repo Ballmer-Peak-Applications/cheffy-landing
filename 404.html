@@ -20,26 +20,32 @@ a.button { display: inline-block; margin: 0 0 16px; padding: 12px 20px; border-r
 <body>
 <main>
 <p class="brand">Cheffy</p>
-<section id="recipe" hidden>
-<h1>Someone shared a recipe with you</h1>
-<p>If Cheffy is on this phone, the button opens the recipe in the app.</p>
-<a id="open" class="button" href="#">Open in Cheffy</a>
-<p>Don't have Cheffy yet? Get it on the <a href="https://apps.apple.com/app/cheffy-meal-planner/id6752270988">App Store</a> or <a href="https://play.google.com/store/apps/details?id=com.cheffy.cheffy">Google Play</a>, then open this link again.</p>
+<section id="recipe">
+<h1>Open this recipe in Cheffy</h1>
+<p>This link opens a recipe in the Cheffy app on your phone. Open it on the phone where Cheffy is installed.</p>
+<a id="open" class="button" href="#" hidden>Open in Cheffy</a>
+<p id="stores">Don't have Cheffy yet? Get it on the <a href="https://apps.apple.com/app/cheffy-meal-planner/id6752270988">App Store</a> or <a href="https://play.google.com/store/apps/details?id=com.cheffy.cheffy">Google Play</a>, then open this link again.</p>
 </section>
-<section id="missing">
+<section id="missing" hidden>
 <h1>This page doesn't exist</h1>
 <p>Head back to the <a href="/">Cheffy home page</a>.</p>
 </section>
 </main>
 <script>
 (function () {
-  // Each build owns one path prefix and one scheme (cheffy-rn's recipe-link.ts and app.config.js).
+  // The recipe copy is the default, so a reader without JavaScript sees neutral text; this guard swaps in the not-found copy for other paths, and the button needs a numeric id, and each build's own scheme.
   var schemes = { '': 'cheffyrn', staging: 'cheffyrn-staging', dev: 'cheffyrn-dev' };
-  var match = location.pathname.match(/^\/(?:(staging|dev)\/)?recipe\/(\d+)\/?$/);
+  var path = location.pathname;
+  var recipe = /\/recipe(\/|$)/.test(path);
+  document.getElementById('recipe').hidden = !recipe;
+  document.getElementById('missing').hidden = recipe;
+  var match = path.match(/^\/(?:(staging|dev)\/)?recipe\/(\d{1,12})\/?$/);
   if (!match) return;
-  document.getElementById('open').href = schemes[match[1] || ''] + '://recipe/' + match[2];
-  document.getElementById('recipe').hidden = false;
-  document.getElementById('missing').hidden = true;
+  var open = document.getElementById('open');
+  open.href = schemes[match[1] || ''] + '://recipe/' + match[2];
+  open.hidden = false;
+  // Only production's build is in the stores.
+  if (match[1]) document.getElementById('stores').hidden = true;
 })();
 </script>
 </body>
