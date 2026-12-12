@@ -43,6 +43,15 @@ This site uses a custom domain (cheffyapp.recipes) configured through GitHub Pag
    - A records pointing to GitHub Pages IP addresses
    - CNAME record for www subdomain
 
+## Links that open the app
+
+`/open/*` (production), `/staging/open/*` and `/dev/open/*` are the app's universal links: the Cheffy apps claim them
+(`.well-known/apple-app-site-association` for iOS, `.well-known/assetlinks.json` for Android) and open
+`/open/recipe/123` on their own `/recipe/123` screen. A phone without the app lands on `open/index.html` (or, for a
+deeper path, `404.html`, which GitHub Pages serves for any missing path and which shows the same page under `/open/`),
+which points to the stores. Sign-in's `/login-callback` is a separate path and stays as it is. A new path under
+`/open/` needs no change here, only in the app (`src/lib/links/open.ts` in cheffy-rn).
+
 ## Beta Testing
 
 Beta testing materials are stored in the `beta-testers` folder (not included in the repository).

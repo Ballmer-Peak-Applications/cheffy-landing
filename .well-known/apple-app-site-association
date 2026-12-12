@@ -11,6 +11,9 @@
           },
           {
             "/": "/login-callback/"
+          },
+          {
+            "/": "/open/*"
           }
         ]
       },
@@ -24,6 +27,9 @@
           },
           {
             "/": "/staging/login-callback/"
+          },
+          {
+            "/": "/staging/open/*"
           }
         ]
       },
@@ -37,6 +43,9 @@
           },
           {
             "/": "/dev/login-callback/"
+          },
+          {
+            "/": "/dev/open/*"
           }
         ]
       }
