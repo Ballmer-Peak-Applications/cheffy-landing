@@ -49,7 +49,9 @@ This site uses a custom domain (cheffyapp.recipes) configured through GitHub Pag
 (`.well-known/apple-app-site-association` for iOS, `.well-known/assetlinks.json` for Android) and open
 `/open/recipe/123` on their own `/recipe/123` screen. A phone without the app lands on `open/index.html` (or, for a
 deeper path, `404.html`, which GitHub Pages serves for any missing path and which shows the same page under `/open/`),
-which points to the stores. Sign-in's `/login-callback` is a separate path and stays as it is. A new path under
+which points to the stores. Sign-in's `/login-callback` is a separate path and stays as it is. GitHub Pages answers a deeper path with HTTP 404, so link previews and link checkers see a 404 for
+`/open/recipe/123` (a visitor in a browser sees the right page). `open/index.html`, `staging/open/index.html`,
+`dev/open/index.html` and `404.html` carry the same copy: change them together. A new path under
 `/open/` needs no change here, only in the app (`src/lib/links/open.ts` in cheffy-rn).
 
 ## Beta Testing
