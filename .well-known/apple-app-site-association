@@ -7,10 +7,7 @@
         ],
         "components": [
           {
-            "/": "/login-callback"
-          },
-          {
-            "/": "/login-callback/"
+            "/": "/recipe/*"
           }
         ]
       },
@@ -20,10 +17,7 @@
         ],
         "components": [
           {
-            "/": "/staging/login-callback"
-          },
-          {
-            "/": "/staging/login-callback/"
+            "/": "/staging/recipe/*"
           }
         ]
       },
@@ -33,10 +27,7 @@
         ],
         "components": [
           {
-            "/": "/dev/login-callback"
-          },
-          {
-            "/": "/dev/login-callback/"
+            "/": "/dev/recipe/*"
           }
         ]
       }
